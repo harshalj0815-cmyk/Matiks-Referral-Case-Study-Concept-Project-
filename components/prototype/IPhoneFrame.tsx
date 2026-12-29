@@ -16,7 +16,7 @@ export default function IPhoneFrame({
         <span className="iphone-frame__btn iphone-frame__btn--vol-up" aria-hidden />
         <span className="iphone-frame__btn iphone-frame__btn--vol-down" aria-hidden />
         <span className="iphone-frame__btn iphone-frame__btn--power" aria-hidden />
-        <div className="iphone-frame__screen" data-lenis-prevent="">
+        <div className="iphone-frame__screen">
           <div className="iphone-frame__island" aria-hidden />
           <div className="iphone-frame__status">
             <span>{time}</span>

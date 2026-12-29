@@ -80,6 +80,8 @@ export default function SmoothScroll() {
         autoRaf: true,
         autoResize: false,
         anchors: true,
+        // Let real overflow areas scroll, but don't trap page scroll over controls.
+        allowNestedScroll: true,
       });
       activeLenis = lenis;
       document.documentElement.classList.add("lenis-running");

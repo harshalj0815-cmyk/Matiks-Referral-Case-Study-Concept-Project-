@@ -56,7 +56,6 @@ export function EmbeddedPrototype() {
     <div
       ref={rootRef}
       id="ai-prototype"
-      data-lenis-prevent=""
       className={`${montserrat.variable} ${bebasNeue.variable} ${montserrat.className} prototype-canvas prototype-canvas--embed`}
       style={{ scrollMarginTop: 96 }}
     >

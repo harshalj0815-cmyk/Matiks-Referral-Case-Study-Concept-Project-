@@ -54,7 +54,7 @@ export function IterationsBoard({
 
   return (
     <>
-      <div className="iter-board-wrap" data-lenis-prevent="" style={{ width: "100%" }}>
+      <div className="iter-board-wrap" style={{ width: "100%" }}>
         <div className="iter-board__gate" role="status">
           <p className="iter-board__gate-eyebrow">Design iterations</p>
           <h2 className="iter-board__gate-title">Open this on a desktop</h2>
