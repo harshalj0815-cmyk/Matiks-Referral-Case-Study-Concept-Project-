@@ -23,6 +23,7 @@ const bebasNeue = Bebas_Neue({
 export function EmbeddedPrototype() {
   const rootRef = useRef<HTMLDivElement>(null);
   const inViewRef = useRef(false);
+  const hasEnteredRef = useRef(false);
 
   useEffect(() => {
     const node = rootRef.current;
@@ -34,7 +35,12 @@ export function EmbeddedPrototype() {
           entry.isIntersecting && entry.intersectionRatio >= 0.4;
         if (visible && !inViewRef.current) {
           inViewRef.current = true;
-          window.dispatchEvent(new Event("matiks-prototype-reset"));
+          // First arrival: the prototype is already at its start state.
+          // Resetting here remounts the flow and hitches the scroll.
+          if (hasEnteredRef.current) {
+            window.dispatchEvent(new Event("matiks-prototype-reset"));
+          }
+          hasEnteredRef.current = true;
         } else if (!entry.isIntersecting) {
           inViewRef.current = false;
         }

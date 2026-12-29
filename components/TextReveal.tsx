@@ -3,10 +3,17 @@
 import { useEffect } from "react";
 
 const SELECTOR = "[data-reveal-text]";
+const SETTLE_MS = 900;
+
+function settle(node: HTMLElement) {
+  node.classList.add("is-settled");
+  node.style.removeProperty("--reveal-delay");
+}
 
 function revealNow(node: Element) {
-  node.classList.add("is-revealed");
-  (node as HTMLElement).style.removeProperty("--reveal-delay");
+  const el = node as HTMLElement;
+  el.classList.add("is-revealed", "is-settled");
+  el.style.removeProperty("--reveal-delay");
 }
 
 /** Fade-in blur for section text only. Images and embeds stay sharp. */
@@ -14,6 +21,7 @@ export default function TextReveal() {
   useEffect(() => {
     const reduceMq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const root = document.documentElement;
+    const settleTimers = new Map<HTMLElement, number>();
 
     const showAll = () => {
       root.classList.remove("has-text-reveal");
@@ -28,14 +36,16 @@ export default function TextReveal() {
     root.classList.add("has-text-reveal");
 
     const seen = new WeakSet<Element>();
+    let order = 0;
+
     const observer = new IntersectionObserver(
       (entries) => {
         const incoming = entries
           .filter((entry) => entry.isIntersecting && !seen.has(entry.target))
           .sort((a, b) => {
-            const top = a.boundingClientRect.top - b.boundingClientRect.top;
-            if (Math.abs(top) > 1) return top;
-            return a.boundingClientRect.left - b.boundingClientRect.left;
+            const ai = Number((a.target as HTMLElement).dataset.revealOrder ?? 0);
+            const bi = Number((b.target as HTMLElement).dataset.revealOrder ?? 0);
+            return ai - bi;
           });
 
         incoming.forEach((entry, index) => {
@@ -45,6 +55,14 @@ export default function TextReveal() {
           node.style.setProperty("--reveal-delay", `${delay}ms`);
           node.classList.add("is-revealed");
           observer.unobserve(node);
+
+          const prev = settleTimers.get(node);
+          if (prev) window.clearTimeout(prev);
+          const timer = window.setTimeout(() => {
+            settle(node);
+            settleTimers.delete(node);
+          }, delay + SETTLE_MS);
+          settleTimers.set(node, timer);
         });
       },
       { threshold: 0, rootMargin: "0px 0px 64px 0px" },
@@ -52,10 +70,16 @@ export default function TextReveal() {
 
     const watch = (node: Element) => {
       if (!(node instanceof HTMLElement)) return;
-      if (node.matches(SELECTOR) && !seen.has(node)) observer.observe(node);
-      node.querySelectorAll(SELECTOR).forEach((child) => {
-        if (!seen.has(child)) observer.observe(child);
-      });
+      const mark = (el: HTMLElement) => {
+        if (seen.has(el) || el.dataset.revealOrder) {
+          if (!seen.has(el)) observer.observe(el);
+          return;
+        }
+        el.dataset.revealOrder = String(order++);
+        observer.observe(el);
+      };
+      if (node.matches(SELECTOR)) mark(node);
+      node.querySelectorAll<HTMLElement>(SELECTOR).forEach(mark);
     };
 
     watch(document.body);
@@ -73,6 +97,8 @@ export default function TextReveal() {
       if (!reduceMq.matches) return;
       observer.disconnect();
       mutations.disconnect();
+      settleTimers.forEach((timer) => window.clearTimeout(timer));
+      settleTimers.clear();
       showAll();
     };
     reduceMq.addEventListener("change", onReduce);
@@ -80,6 +106,7 @@ export default function TextReveal() {
     return () => {
       observer.disconnect();
       mutations.disconnect();
+      settleTimers.forEach((timer) => window.clearTimeout(timer));
       reduceMq.removeEventListener("change", onReduce);
       root.classList.remove("has-text-reveal");
     };

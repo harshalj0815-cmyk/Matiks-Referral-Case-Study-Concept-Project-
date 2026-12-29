@@ -29,14 +29,36 @@ export default function SmoothScroll() {
 
     let lenis: Lenis | null = null;
     let resizeObserver: ResizeObserver | null = null;
+    let resizeFrame = 0;
+    let resizePending = false;
+
+    const flushResize = () => {
+      resizeFrame = 0;
+      if (!lenis) return;
+      // Resizing mid-scroll hitches Lenis on Chrome and Firefox.
+      if (lenis.isScrolling) {
+        resizePending = true;
+        return;
+      }
+      resizePending = false;
+      lenis.resize();
+    };
 
     const resize = () => {
-      lenis?.resize();
+      if (resizeFrame) return;
+      resizeFrame = window.requestAnimationFrame(flushResize);
+    };
+
+    const onLenisScroll = () => {
+      if (resizePending && lenis && !lenis.isScrolling) flushResize();
     };
 
     const stop = () => {
       window.removeEventListener("resize", resize);
       window.removeEventListener("load", resize);
+      if (resizeFrame) window.cancelAnimationFrame(resizeFrame);
+      resizeFrame = 0;
+      resizePending = false;
       resizeObserver?.disconnect();
       resizeObserver = null;
       lenis?.destroy();
@@ -61,6 +83,7 @@ export default function SmoothScroll() {
       });
       activeLenis = lenis;
       document.documentElement.classList.add("lenis-running");
+      lenis.on("scroll", onLenisScroll);
 
       resize();
       resizeObserver = new ResizeObserver(resize);
