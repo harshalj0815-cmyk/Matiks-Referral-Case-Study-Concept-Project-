@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { sections } from "@/content/case";
+import { scrollToId } from "@/components/SmoothScroll";
 
 const ink = "#282828";
 const barIdle = "#c8c8c8";
@@ -36,9 +37,8 @@ export function ScrollSpyNav() {
   }, []);
 
   const goTo = (id: string) => {
-    const node = document.getElementById(id);
-    if (!node) return;
-    node.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!document.getElementById(id)) return;
+    scrollToId(id);
     setActiveId(id);
     window.history.replaceState(null, "", `#${id}`);
   };

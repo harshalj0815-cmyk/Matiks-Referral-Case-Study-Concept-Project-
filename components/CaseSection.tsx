@@ -177,6 +177,7 @@ function Description({
   if (!parts.length) return null;
   return (
     <p
+      data-reveal-text=""
       style={{
         margin: `0 0 ${marginBottom}px`,
         fontSize: 17,
@@ -210,7 +211,7 @@ function BulletList({ items }: { items: TextPart[][] }) {
       }}
     >
       {items.map((parts, index) => (
-        <li key={index} style={{ paddingLeft: 4 }}>
+        <li key={index} data-reveal-text="" style={{ paddingLeft: 4 }}>
           <TextSpans parts={parts} />
         </li>
       ))}
@@ -227,6 +228,7 @@ function SectionLabel({
 }) {
   return (
     <p
+      data-reveal-text=""
       style={{
         margin: "0 0 36px",
         fontSize: "clamp(18px, 2.5vw, 22px)",
@@ -252,6 +254,7 @@ function PartTitle({
   const Tag = as;
   return (
     <Tag
+      data-reveal-text=""
       style={{
         margin: "0 0 16px",
         fontSize:

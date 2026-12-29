@@ -3,6 +3,8 @@ import { Figtree } from "next/font/google";
 import type { Metadata } from "next";
 import ScrollSync from "@/components/ScrollSync";
 import CustomCursor from "@/components/CustomCursor";
+import SmoothScroll from "@/components/SmoothScroll";
+import TextReveal from "@/components/TextReveal";
 
 const figtree = Figtree({
   subsets: ["latin"],
@@ -125,6 +127,8 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        <SmoothScroll />
+        <TextReveal />
         <ScrollSync />
         <CustomCursor />
         {children}
